@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 1.0.0
+name: Build Woodcutter 1.0.1
 
 on:
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
       - name: Verify Plugin
         working-directory: source/Woodcutter
         run: |
-          JAR="target/woodcutter-1.0.0.jar"
+          JAR="target/woodcutter-1.0.1.jar"
 
           test -f "$JAR"
           jar tf "$JAR" | grep -qx "plugin.yml"
