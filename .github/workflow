@@ -1,5 +1,5 @@
 
-name: Build Woodcutter from ZIP
+name: Build Woodcutter Plugin
 
 on:
   push:
@@ -24,13 +24,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          architecture: x64
+          cache: maven
 
-      - name: Extract ZIP Source
+      - name: Verify Java Installation
+        run: |
+          java -version
+          javac -version
+          mvn -version
+
+      - name: Install Unzip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+
+      - name: Extract Woodcutter ZIP
         run: |
           mkdir -p extracted
           unzip -q Woodcutter-source-1.0.0.zip -d extracted
+          echo "ZIP berhasil diekstrak."
 
-      - name: Find Maven Project
+      - name: Locate Maven Project
         run: |
           POM_PATH=$(find extracted -name pom.xml -print -quit)
 
@@ -39,22 +53,32 @@ jobs:
             exit 1
           fi
 
-          echo "PROJECT_DIR=$(dirname "$POM_PATH")" >> "$GITHUB_ENV"
-          echo "Project ditemukan: $POM_PATH"
+          PROJECT_DIR=$(dirname "$POM_PATH")
 
-      - name: Compile Plugin
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project ditemukan di: $PROJECT_DIR"
+
+      - name: Build Woodcutter
         run: |
           mvn -B -f "$PROJECT_DIR/pom.xml" clean package
 
-      - name: Prepare JAR
+      - name: Check JAR Output
         run: |
-          mkdir -p output
-          cp "$PROJECT_DIR/target/woodcutter-1.0.0.jar" \
-             output/Woodcutter-1.0.0.jar
+          JAR_PATH="$PROJECT_DIR/target/woodcutter-1.0.0.jar"
 
-      - name: Upload Final JAR
+          if [ ! -f "$JAR_PATH" ]; then
+            echo "ERROR: File JAR tidak ditemukan!"
+            find "$PROJECT_DIR/target" -maxdepth 1 -type f
+            exit 1
+          fi
+
+          mkdir -p output
+          cp "$JAR_PATH" output/Woodcutter-1.0.0.jar
+
+      - name: Upload Final Plugin
         uses: actions/upload-artifact@v4
         with:
           name: Woodcutter-Plugin
           path: output/Woodcutter-1.0.0.jar
           if-no-files-found: error
+          retention-days: 30
