@@ -52,6 +52,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Woodcutter-1.0.1
-          path: source/Woodcutter/target/woodcutter-1.0.0.jar
+          path: source/Woodcutter/target/woodcutter-1.0.1.jar
           if-no-files-found: error
           
