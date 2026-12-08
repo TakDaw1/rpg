@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 1.0.1
+name: Woodcutter-source-1.0.3-stations
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-source-1.0.1.zip -d source
+          unzip -q Woodcutter-source-1.0.3-stations.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -40,7 +40,7 @@ jobs:
       - name: Verify Plugin
         working-directory: source/Woodcutter
         run: |
-          JAR="target/woodcutter-1.0.1.jar"
+          JAR="target/Woodcutter-source-1.0.3-stations.jar"
 
           test -f "$JAR"
           jar tf "$JAR" | grep -qx "plugin.yml"
@@ -51,7 +51,7 @@ jobs:
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-1.0.1
-          path: source/Woodcutter/target/woodcutter-1.0.1.jar
+          name: Woodcutter-source-1.0.3-stations
+          path: source/Woodcutter/target/Woodcutter-source-1.0.3-stations.jar
           if-no-files-found: error
           
