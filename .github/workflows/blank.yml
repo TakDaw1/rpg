@@ -1,0 +1,43 @@
+
+name: woodcutter
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Extract source ZIP
+        run: unzip -o Woodcutter-source-1.0.0.zip -d source
+
+      - name: Locate Maven project
+        id: project
+        run: |
+          POM=$(find source -name pom.xml -print -quit)
+          if [ -z "$POM" ]; then
+            echo "pom.xml tidak ditemukan!"
+            exit 1
+          fi
+          echo "pom=$(realpath "$POM")" >> "$GITHUB_OUTPUT"
+
+      - name: Build plugin
+        run: mvn --batch-mode clean package -f "${{ steps.project.outputs.pom }}"
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Woodcutter by kairu
+          path: source/**/target/*.jar
