@@ -1,5 +1,5 @@
 
-name: Woodcutter-source-1.0.3-stations
+name: Build Woodcutter 1.0.3 Stations
 
 on:
   workflow_dispatch:
@@ -27,6 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
 
       - name: Verify Java
         run: |
@@ -34,24 +35,54 @@ jobs:
           mvn -version
 
       - name: Build Plugin
-        run: mvn -B clean package
         working-directory: source/Woodcutter
+        run: |
+          for attempt in 1 2 3 4; do
+            echo "Build attempt $attempt of 4"
+
+            if mvn -B -ntp clean package; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 4 ]; then
+              WAIT=$((attempt * 20))
+              echo "Retry dalam $WAIT detik..."
+              sleep "$WAIT"
+            fi
+          done
+
+          echo "Build gagal!"
+          exit 1
 
       - name: Verify Plugin
         working-directory: source/Woodcutter
         run: |
-          JAR="target/Woodcutter-source-1.0.3-stations.jar"
+          JAR=$(find target -maxdepth 1 -type f \
+            -name '*.jar' \
+            ! -name 'original-*' \
+            -print -quit)
 
-          test -f "$JAR"
+          if [ -z "$JAR" ]; then
+            echo "ERROR: JAR tidak ditemukan!"
+            ls -lah target/
+            exit 1
+          fi
+
+          echo "JAR ditemukan: $JAR"
+
           jar tf "$JAR" | grep -qx "plugin.yml"
           jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
-          echo "Woodcutter berhasil diverifikasi!"
+          mkdir -p ../../output
+          cp "$JAR" ../../output/Woodcutter-1.0.3-Stations.jar
+
+          echo "Woodcutter 1.0.3 Stations berhasil diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-source-1.0.3-stations
-          path: source/Woodcutter/target/Woodcutter-source-1.0.3-stations.jar
+          name: Woodcutter-1.0.3-Stations
+          path: output/Woodcutter-1.0.3-Stations.jar
           if-no-files-found: error
+          retention-days: 30
           
