@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 1.0.3 Stations
+name: Build Woodcutter 1.0.3 Processing
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-source-1.0.3-stations.zip -d source
+          unzip -q Woodcutter-1.0.3-processing.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -74,15 +74,15 @@ jobs:
           jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
           mkdir -p ../../output
-          cp "$JAR" ../../output/Woodcutter-1.0.3-Stations.jar
+          cp "$JAR" ../../output/Woodcutter-1.0.3-Processing.jar
 
-          echo "Woodcutter 1.0.3 Stations berhasil diverifikasi!"
+          echo "Woodcutter 1.0.3 Processing berhasil diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-1.0.3-Stations
-          path: output/Woodcutter-1.0.3-Stations.jar
+          name: Woodcutter-1.0.3-Processing
+          path: output/Woodcutter-1.0.3-Processing.jar
           if-no-files-found: error
           retention-days: 30
           
