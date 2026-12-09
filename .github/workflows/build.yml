@@ -27,74 +27,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-
-      - name: Verify Java
-        run: |
-          java -version
-          mvn -version
-
-      - name: Locate Maven Project
-        run: |
-          POM=$(find source -name pom.xml -print -quit)
-
-          if [ -z "$POM" ]; then
-            echo "ERROR: pom.xml tidak ditemukan!"
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$(dirname "$POM")" >> "$GITHUB_ENV"
-          echo "Project ditemukan: $POM"
 
       - name: Build Plugin
-        run: |
-          for attempt in 1 2 3 4; do
-            echo "Build attempt $attempt of 4"
-
-            if mvn -B -ntp clean package; then
-              exit 0
-            fi
-
-            if [ "$attempt" -lt 4 ]; then
-              WAIT=$((attempt * 20))
-              echo "Retry dalam $WAIT detik..."
-              sleep "$WAIT"
-            fi
-          done
-
-          echo "Build gagal setelah 4 percobaan!"
-          exit 1
-        working-directory: ${{ env.PROJECT_DIR }}
+        run: mvn -B clean package
+        working-directory: source/Woodcutter
 
       - name: Verify Plugin
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: source/Woodcutter
         run: |
-          JAR=$(find target -maxdepth 1 -type f \
-            -name '*.jar' \
-            ! -name 'original-*' \
-            ! -name '*-sources.jar' \
-            ! -name '*-javadoc.jar' \
-            -print -quit)
-
-          if [ -z "$JAR" ]; then
-            echo "ERROR: JAR tidak ditemukan!"
-            ls -lah target/
-            exit 1
-          fi
-
+          JAR=$(find target -maxdepth 1 -name '*.jar' ! -name 'original-*' -print -quit)
+          test -n "$JAR"
           jar tf "$JAR" | grep -qx "plugin.yml"
           jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
-          mkdir -p "$GITHUB_WORKSPACE/output"
-          cp "$JAR" "$GITHUB_WORKSPACE/output/Woodcutter-1.0.3-Chop-Animation-Fix.jar"
-
-          echo "Plugin berhasil diverifikasi!"
+          echo "Woodcutter berhasil diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
           name: Woodcutter-1.0.3-Chop-Animation-Fix
-          path: output/Woodcutter-1.0.3-Chop-Animation-Fix.jar
+          path: source/Woodcutter/target/*.jar
           if-no-files-found: error
-          retention-days: 30
           
