@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 1.0.3 Chop Animation Fix
+name: Build Woodcutter 1.0.3 Source Fixed
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-1.0.3-chop-animation-fix.zip -d source
+          unzip -q Woodcutter-1.0.3-source-fixed.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -36,16 +36,17 @@ jobs:
         working-directory: source/Woodcutter
         run: |
           JAR=$(find target -maxdepth 1 -name '*.jar' ! -name 'original-*' -print -quit)
+
           test -n "$JAR"
           jar tf "$JAR" | grep -qx "plugin.yml"
           jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
-          echo "Woodcutter berhasil diverifikasi!"
+          echo "Woodcutter 1.0.3 Source Fixed berhasil diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-1.0.3-Chop-Animation-Fix
+          name: Woodcutter-1.0.3-Source-Fixed
           path: source/Woodcutter/target/*.jar
           if-no-files-found: error
           
