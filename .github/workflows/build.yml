@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 1.0.4 Actionbar Fix
+name: Build Woodcutter 1.0.4 Large Processing Bar
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-1.0.4-processing-actionbar-fix.zip -d source
+          unzip -q Woodcutter-1.0.4-large-processing-bar.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -41,12 +41,12 @@ jobs:
           jar tf "$JAR" | grep -qx "plugin.yml"
           jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
-          echo "Woodcutter 1.0.4 Actionbar Fix berhasil diverifikasi!"
+          echo "Woodcutter 1.0.4 Large Processing Bar berhasil diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-1.0.4-Actionbar-Fix
+          name: Woodcutter-1.0.4-Large-Processing-Bar
           path: source/Woodcutter/target/*.jar
           if-no-files-found: error
           
