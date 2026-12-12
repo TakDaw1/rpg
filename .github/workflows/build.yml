@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 1.0.6 Bundle Fixed
+name: Build Woodcutter 1.0.7 Bundle
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-1.0.6-bundle-fixed-v2.zip -d source
+          unzip -q Woodcutter-1.0.7-bundle.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -41,11 +41,12 @@ jobs:
           jar tf "$JAR" | grep -qx "plugin.yml"
           jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
-          echo "Woodcutter 1.0.6 Bundle Fixed berhasil diverifikasi!"
+          echo "Woodcutter 1.0.7 Bundle berhasil diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-1.0.6-Bundle-Fixed
+          name: Woodcutter-1.0.7-Bundle
           path: source/Woodcutter/target/*.jar
           if-no-files-found: error
+          
