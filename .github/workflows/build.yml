@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-1.0.6-bundle-fixed.zip -d source
+          unzip -q Woodcutter-1.0.6-bundle-fixed-v2.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
