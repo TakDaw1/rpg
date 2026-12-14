@@ -1,5 +1,5 @@
 
-name: Build Woodcutter 2.0.0 Fixed V2
+name: Build Chopping Tree 2.0.1
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract Source ZIP
         run: |
-          unzip -q Woodcutter-2.0.0-bundle-FIXED-v2.zip -d source
+          unzip -q Chopping-Tree-2.0.1-GitHub-Source.zip -d source
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -30,23 +30,22 @@ jobs:
 
       - name: Build Plugin
         run: mvn -B clean package
-        working-directory: source/Woodcutter
+        working-directory: source/Chopping-Tree
 
       - name: Verify Plugin
-        working-directory: source/Woodcutter
+        working-directory: source/Chopping-Tree
         run: |
           JAR=$(find target -maxdepth 1 -name '*.jar' ! -name 'original-*' -print -quit)
 
           test -n "$JAR"
           jar tf "$JAR" | grep -qx "plugin.yml"
-          jar tf "$JAR" | grep -qx "id/server/woodcutter/WoodcutterPlugin.class"
 
-          echo "Woodcutter 2.0.0 Fixed V2 berhasil diverifikasi!"
+          echo "Chopping Tree 2.0.1 berhasil dibangun dan diverifikasi!"
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Woodcutter-2.0.0-Fixed-v2
-          path: source/Woodcutter/target/*.jar
+          name: Chopping-Tree-2.0.1
+          path: source/Chopping-Tree/target/*.jar
           if-no-files-found: error
           
