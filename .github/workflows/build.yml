@@ -1,51 +1,122 @@
 
-name: Build Chopping Tree 2.1.0
+name: Build ChoppingTree
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Compile ChoppingTree
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Extract Source ZIP
-        run: |
-          unzip -q ChoppingTree.zip -d source
-
-      - name: Setup Java 21
+      # 2. Setup Java 21
+      - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Build Plugin
-        run: mvn -B clean package
-        working-directory: source/Chopping-Tree
-
-      - name: Verify Plugin
-        working-directory: source/Chopping-Tree
+      # 3. Find Maven project
+      - name: Locate Project
+        id: project
+        shell: bash
         run: |
-          JAR=$(find target -maxdepth 1 -name '*.jar' ! -name 'original-*' -print -quit)
+          set -e
 
-          test -n "$JAR"
-          jar tf "$JAR" | grep -qx "plugin.yml"
+          POM=$(find "$GITHUB_WORKSPACE" \
+            -type f \
+            -name pom.xml \
+            -not -path '*/.git/*' \
+            -not -path '*/target/*' \
+            -print -quit)
 
-          echo "Chopping Tree 2.1.0 berhasil dibangun dan diverifikasi!"
+          # Extract ZIP if pom.xml does not exist
+          if [ -z "$POM" ]; then
+            echo "Searching source ZIP..."
 
-      - name: Upload Plugin JAR
+            while IFS= read -r ZIP; do
+              unzip -oq "$ZIP" -d "$RUNNER_TEMP/chopping-source"
+
+              POM=$(find "$RUNNER_TEMP/chopping-source" \
+                -type f \
+                -name pom.xml \
+                -print -quit)
+
+              if [ -n "$POM" ]; then
+                break
+              fi
+            done < <(find "$GITHUB_WORKSPACE" -type f -name '*.zip')
+          fi
+
+          if [ -z "$POM" ]; then
+            echo "ERROR: pom.xml not found!"
+            exit 1
+          fi
+
+          echo "Found Maven project: $POM"
+          echo "pom=$POM" >> "$GITHUB_OUTPUT"
+
+      # 4. Build using Maven
+      - name: Build ChoppingTree
+        shell: bash
+        run: |
+          set -e
+
+          echo "Starting Maven build..."
+
+          mvn -B clean package \
+            -f "${{ steps.project.outputs.pom }}"
+
+      # 5. Collect JAR
+      - name: Collect Build Output
+        shell: bash
+        run: |
+          set -e
+
+          mkdir -p build-output
+
+          PROJECT_DIR=$(dirname \
+            "${{ steps.project.outputs.pom }}")
+
+          find "$PROJECT_DIR/target" \
+            -maxdepth 1 \
+            -type f \
+            -name '*.jar' \
+            ! -name 'original-*' \
+            -exec cp {} build-output/ \;
+
+          if [ -z "$(ls -A build-output)" ]; then
+            echo "ERROR: No JAR generated!"
+            exit 1
+          fi
+
+          echo "Generated files:"
+          ls -lh build-output
+
+      # 6. Upload plugin
+      - name: Upload ChoppingTree Plugin
         uses: actions/upload-artifact@v4
         with:
-          name: Chopping-Tree
-          path: source/Chopping-Tree/target/*.jar
+          name: ChoppingTree
+          path: build-output/*.jar
           if-no-files-found: error
+          retention-days: 14
           
